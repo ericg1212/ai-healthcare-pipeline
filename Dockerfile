@@ -15,7 +15,8 @@ WORKDIR /app
 
 # Debian zlib1g HIGH (CVE-2026-85091), fixed in 1:1.3.dfsg+really1.3.1-1+deb13u1. Upgrade only that package
 # until the base image ships the fix.
-RUN apt-get update && apt-get install -y --no-install-recommends --only-upgrade zlib1g \
+# Debian libzstd1 HIGH (CVE-2026-124851), fixed in 1.5.7+dfsg-1+deb13u1: same targeted upgrade.
+RUN apt-get update && apt-get install -y --no-install-recommends --only-upgrade zlib1g libzstd1 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /usr/local/lib/python3.13/site-packages /usr/local/lib/python3.13/site-packages
