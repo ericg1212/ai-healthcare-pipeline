@@ -14,7 +14,7 @@ Clinical AI governance engine. FHIR bundles → S3 → Snowflake → Claude enri
 | Warehouse | Snowflake — **TRIAL EXPIRED Jun 9 2026, add billing** |
 | AI layer | `ai_layer/` — Claude enrichment + confidence scoring + LLM-as-Judge |
 | Rules | Structured Rules Engine (6 categories) |
-| Quality | `quality/` — Great Expectations |
+| Quality | `quality/` — trigger audit + judge evaluation (Great Expectations listed, not wired in) |
 | Orchestration | Dagster (`workspace.yaml`) |
 | Dashboard | Streamlit (`streamlit_app/`) |
 
