@@ -25,6 +25,8 @@
 | **Stack** | HL7 FHIR R4 (Synthea) · Snowflake · dbt · Dagster · LLM enrichment + LLM-as-Judge |
 | **Verify** | 36 pytest tests · CI + CodeQL green · `make test` |
 
+![Results](docs/trust_results.png)
+
 
 **By [Eric Grynspan](https://www.linkedin.com/in/ericgrynspan/)** &nbsp;·&nbsp; [← Denied](https://github.com/ericg1212/healthcare-claims-pipeline) &nbsp;·&nbsp; [Cleared →](https://github.com/ericg1212/agentic-rcm-pipeline)
 
@@ -87,7 +89,6 @@ flowchart LR
     REV --> DAG
 ```
 
-![Dagster Asset Graph](docs/dagster_asset_graph.png)
 
 *8-asset Dagster pipeline — ingestion → staging → AI enrichment (parallel) → LLM-as-Judge → Gold/Review routing → dbt marts*
 
