@@ -173,7 +173,7 @@ LLM-as-Judge disagreement or rules engine conflict → Review queue with explain
 make test   # pytest with coverage
 ```
 
-23 tests, concentrated on the deterministic governance components: the Structured Rules Engine (12 — flag logic across the 6 checks), the terminology validator (10 — SNOMED/RxNorm code drift) and 1 placeholder. The enricher, judge and router are exercised by the demo run rather than by unit tests. CI runs lint + pytest on every push; CodeQL scans weekly.
+36 tests, concentrated on the deterministic governance components: the Structured Rules Engine (12 — flag logic across the 6 checks), the terminology validator (10 — SNOMED/RxNorm code drift), the LLM-as-Judge layer (13 — trigger rules and judge evaluation) and 1 placeholder. The enricher and router are exercised by the demo run rather than by unit tests. CI runs lint + pytest on every push; CodeQL scans weekly.
 
 ---
 
