@@ -49,7 +49,7 @@ Thumbs.db
 *.parquet
 *.csv
 data/
-synthetic_data/
+generated_data/
 output/
 logs/
 
