@@ -41,10 +41,10 @@ OUTPUT_DIR.mkdir(exist_ok=True)
 
 @asset(group_name="ingestion", compute_kind="python")
 def fhir_s3_upload(context) -> MaterializeResult:
-    """Upload synthetic FHIR JSON bundles from synthetic_data/fhir/ to S3."""
+    """Upload generated FHIR JSON bundles from generated_data/fhir/ to S3."""
     from data_ingestion.load_to_snowflake import upload_to_s3
 
-    fhir_dir = Path(__file__).parents[1] / "synthetic_data" / "fhir"
+    fhir_dir = Path(__file__).parents[1] / "generated_data" / "fhir"
     count = upload_to_s3(fhir_dir)
     return MaterializeResult(
         metadata={"files_uploaded": MetadataValue.int(count)}
@@ -72,7 +72,7 @@ def snowflake_raw_tables(context) -> MaterializeResult:
         load_table,
     )
 
-    fhir_dir = Path(__file__).parents[1] / "synthetic_data" / "fhir"
+    fhir_dir = Path(__file__).parents[1] / "generated_data" / "fhir"
     data = parse_all(fhir_dir)
 
     conn = get_snowflake_conn()

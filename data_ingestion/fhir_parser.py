@@ -104,7 +104,7 @@ def parse_all(fhir_dir: Path) -> dict:
 
 
 if __name__ == "__main__":
-    fhir_dir = Path(__file__).parent.parent / "synthetic_data" / "fhir"
+    fhir_dir = Path(__file__).parent.parent / "generated_data" / "fhir"
     results = parse_all(fhir_dir)
     for k, v in results.items():
         print(f"{k}: {len(v)} records")

@@ -55,7 +55,7 @@ You also see an overall_confidence (weighted average of the 6 scores).
 
 Flag disagreement (judge_agrees=False) when ANY of the following are true:
 
-  1. INFLATED SCORE: A category score is >= 0.85 but the record is a synthetic
+  1. INFLATED SCORE: A category score is >= 0.85 but the record is a
      Synthea record with a 3-character ICD-10 code, generic description (e.g.
      "diabetes", "hypertension"), or no onset date. Synthea records rarely
      justify maximum specificity scores.

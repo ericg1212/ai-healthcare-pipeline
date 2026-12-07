@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 SYNTHEA_JAR = Path(__file__).parent / "synthea.jar"
-OUTPUT_DIR = Path(__file__).parent.parent / "synthetic_data"
+OUTPUT_DIR = Path(__file__).parent.parent / "generated_data"
 
 
 def generate(n_patients: int = 200, seed: int = 42) -> list[Path]:

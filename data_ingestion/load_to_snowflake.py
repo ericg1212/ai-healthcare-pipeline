@@ -11,7 +11,7 @@ from data_ingestion.fhir_parser import parse_all
 
 load_dotenv()
 
-FHIR_DIR = Path(__file__).parent.parent / "synthetic_data" / "fhir"
+FHIR_DIR = Path(__file__).parent.parent / "generated_data" / "fhir"
 S3_PREFIX = "raw/fhir/"
 
 CREATE_STATEMENTS = {
