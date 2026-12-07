@@ -59,3 +59,6 @@ data_ingestion/*.jar
 # Snowflake export (local only — contains credentials output)
 snowflake_export/
 snowflake_export_run.py
+
+# Local assistant notes
+CLAUDE.md
