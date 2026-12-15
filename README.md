@@ -29,6 +29,8 @@ Clinical documentation gaps are the leading driver of prior authorization denial
 
 ## Architecture
 
+<details><summary>Detailed architecture (diagram)</summary>
+
 ```mermaid
 %%{init: {"theme":"base","flowchart":{"curve":"basis","nodeSpacing":18,"rankSpacing":24,"padding":6,"diagramPadding":4},"themeVariables":{"fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","fontSize":"13px","textColor":"#E8EEF6","primaryTextColor":"#E8EEF6","lineColor":"#8FA3BF","edgeLabelBackground":"#16263D","clusterBkg":"#0F1B2D","clusterBorder":"#33475F","titleColor":"#E8EEF6"}}}%%
 flowchart TB
@@ -54,6 +56,8 @@ flowchart TB
     class RT,GOLD,REV out
     class DAG orch
 ```
+
+</details>
 
 ![Pipeline flow: ingestion, transformation, AI enrichment, Gold layer](docs/pipeline_flow.png)
 
