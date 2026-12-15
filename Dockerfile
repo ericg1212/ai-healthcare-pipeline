@@ -17,7 +17,8 @@ WORKDIR /app
 # until the base image ships the fix.
 # Debian libzstd1 HIGH (CVE-2026-124851), fixed in 1.5.7+dfsg-1+deb13u1: same targeted upgrade.
 # Debian OpenSSL HIGH (CVE-2026-107494, CVE-2026-124709), fixed in 3.5.10-1~deb13u1: same targeted upgrade.
-RUN apt-get update && apt-get install -y --no-install-recommends --only-upgrade zlib1g libzstd1 libssl3t64 openssl openssl-provider-legacy \
+# Debian glibc HIGH (CVE-2026-136270), fixed in 2.41-12+deb13u6: same targeted upgrade.
+RUN apt-get update && apt-get install -y --no-install-recommends --only-upgrade zlib1g libzstd1 libssl3t64 openssl openssl-provider-legacy libc6 libc-bin \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /usr/local/lib/python3.13/site-packages /usr/local/lib/python3.13/site-packages
