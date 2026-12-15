@@ -31,7 +31,7 @@ Clinical documentation gaps are the leading driver of prior authorization denial
 
 ```mermaid
 %%{init: {"theme":"base","flowchart":{"curve":"basis","nodeSpacing":30,"rankSpacing":46,"padding":12},"themeVariables":{"fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","fontSize":"14px","textColor":"#E8EEF6","primaryTextColor":"#E8EEF6","lineColor":"#8FA3BF","edgeLabelBackground":"#16263D","clusterBkg":"#0F1B2D","clusterBorder":"#33475F","titleColor":"#E8EEF6"}}}%%
-flowchart LR
+flowchart TB
     classDef src fill:#16263D,stroke:#56B4E9,stroke-width:2px,color:#E8EEF6
     classDef proc fill:#16263D,stroke:#009E73,stroke-width:2px,color:#E8EEF6
     classDef ai fill:#16263D,stroke:#E69F00,stroke-width:2px,color:#E8EEF6
