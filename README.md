@@ -1,6 +1,6 @@
 # Trust but Verify: Clinical AI Governance Engine
 
-[![CI](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/ci.yml) [![CodeQL](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/codeql.yml/badge.svg)](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/codeql.yml) ![LLM](https://img.shields.io/badge/LLM-enrichment%20%2B%20judge-5A67D8?style=flat-square) ![Records](https://img.shields.io/badge/Clinical%20Records-26K-8b5cf6?style=flat-square) ![tests](https://img.shields.io/badge/tests-36-0072B2?style=flat-square) ![Python](https://img.shields.io/badge/Python-3.13-3B4656?style=flat-square) ![FHIR](https://img.shields.io/badge/FHIR-R4-3B4656?style=flat-square) ![Snowflake](https://img.shields.io/badge/Snowflake-warehouse-3B4656?style=flat-square) ![dbt](https://img.shields.io/badge/dbt-staging-3B4656?style=flat-square) ![Dagster](https://img.shields.io/badge/Dagster-8%20assets-3B4656?style=flat-square)
+[![CI](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/ci.yml) [![CodeQL](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/codeql.yml/badge.svg)](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/codeql.yml) ![LLM](https://img.shields.io/badge/LLM-enrichment%20%2B%20judge-5A67D8?style=flat-square) ![Records](https://img.shields.io/badge/Clinical%20Records-26K-8b5cf6?style=flat-square) ![tests](https://img.shields.io/badge/tests-131-0072B2?style=flat-square) ![Python](https://img.shields.io/badge/Python-3.13-3B4656?style=flat-square) ![FHIR](https://img.shields.io/badge/FHIR-R4-3B4656?style=flat-square) ![Snowflake](https://img.shields.io/badge/Snowflake-warehouse-3B4656?style=flat-square) ![dbt](https://img.shields.io/badge/dbt-staging-3B4656?style=flat-square) ![Dagster](https://img.shields.io/badge/Dagster-8%20assets-3B4656?style=flat-square)
 
 ### At a glance
 
@@ -9,7 +9,7 @@
 | **Problem** | LLM-enriched clinical records can't be trusted without an audit trail. |
 | **Result** | 166 judged records each route to Gold or Review with a reason (13 Gold, 153 Review). The audit traced a 100% judge-disagreement rate to one trigger rule and documents the root cause. |
 | **Stack** | HL7 FHIR R4 (Synthea) · Snowflake · dbt · Dagster · LLM enrichment + LLM-as-Judge |
-| **Verify** | 36 pytest tests · CI + CodeQL green · `make test` |
+| **Verify** | 131 pytest tests · CI + CodeQL green · `make test` |
 
 **By [Eric B. Grynspan](https://www.linkedin.com/in/ericgrynspan/)** &nbsp;·&nbsp; [ericg1212.github.io](https://ericg1212.github.io/)
 
@@ -42,7 +42,7 @@ flowchart TB
     P --> RAW[("Snowflake RAW")] --> STG["dbt staging"]
     STG --> ENR["LLM enrichment<br/>6 categories"]
     ENR --> J["LLM-as-Judge<br/>blind audit"]
-    STG --> RUL["Rules engine<br/>6 checks"]
+    STG --> RUL["Rules engine<br/>6 routing + 7 audit checks"]
     J & RUL --> RT{"Routing gate"}
     RT -->|both agree| GOLD[("Gold<br/>trusted")]
     RT -->|conflict / low confidence| REV[("Review<br/>with reason")]
@@ -164,7 +164,7 @@ LLM-as-Judge disagreement or rules engine conflict → Review queue with explain
 
 | Layer | Technology | Role |
 |---|---|---|
-| Test data | Python FHIR R4 (Synthea) | PHI-free patient population — 226 patients, 25,958 source rows |
+| Test data | Python FHIR R4 (Synthea) | PHI-free patient population — 226 patients, 26K source rows |
 | Raw archive | AWS S3 | Raw FHIR JSON uploaded before the load (archive, not the load source) |
 | Warehouse | Snowflake | RAW (loaded with `write_pandas`, 4 tables) → staging → GOLD / REVIEW marts |
 | Transformation | dbt | Staging views + `gold_records` / `review_records` marts |
@@ -181,7 +181,9 @@ LLM-as-Judge disagreement or rules engine conflict → Review queue with explain
 make test   # pytest with coverage
 ```
 
-36 tests, concentrated on the deterministic governance components: the Structured Rules Engine (12 — flag logic across the 6 checks), the terminology validator (10 — SNOMED/RxNorm code drift), the LLM-as-Judge layer (13 — trigger rules and judge evaluation) and 1 placeholder. The enricher and router are exercised by the demo run rather than by unit tests. CI runs lint + pytest on every push; CodeQL scans weekly.
+131 tests, concentrated on the deterministic governance components: the Structured Rules Engine (12, plus parametrized coverage of every acute, chronic, vague-term and high-alert-medication list entry), the rules v2 audit (7 extra checks: code format, future and pre-1900 dates, flat scoring, confidence mismatch, weak rationales, cross-type scoring, plus a duplicate-record batch check), the terminology validator (10 — SNOMED/RxNorm code drift), the LLM-as-Judge layer (13 — trigger rules and judge evaluation) and 1 placeholder. The enricher and router are exercised by the demo run rather than by unit tests. CI runs lint + pytest on every push; CodeQL scans weekly.
+
+**Rules v2 audit** (`python -m quality.rules_audit <export.json>`, offline, no API calls): on the saved 174-record export it flags 1 record, an ICD-10 code (`C32.3`) in a SNOMED field. That record had already been routed to Review, so the published 13 Gold / 153 Review split is unchanged. A reverse cross-type rule was dropped after the export showed the model scores drug "specificity" as RxNorm code specificity (88 of 88 medications), so it only produced noise.
 
 ---
 
