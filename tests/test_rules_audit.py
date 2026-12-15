@@ -102,7 +102,8 @@ def test_flat_scoring(scores, bad):
     assert ra.flat_scoring(enrichment(scores=scores)) is bad
 
 
-@pytest.mark.parametrize("overall,bad", [(None, False), (0.55, False), (0.73, False), (0.74, True), (0.35, True), (1.0, True)])
+@pytest.mark.parametrize("overall,bad", [
+   (None, False), (0.55, False), (0.73, False), (0.74, True), (0.35, True), (1.0, True)])
 def test_confidence_mismatch(overall, bad):
     # mean of default scores = 0.5833
     assert ra.confidence_mismatch(enrichment(overall=overall)) is bad
