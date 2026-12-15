@@ -13,6 +13,8 @@
 
 **By [Eric Grynspan](https://www.linkedin.com/in/ericgrynspan/)** &nbsp;·&nbsp; [ericg1212.github.io](https://ericg1212.github.io/)
 
+![Trust but Verify results](docs/results_card.png)
+
 ---
 
 **Part of a three-project series:** [Cleared](https://github.com/ericg1212/agentic-rcm-pipeline) stops denials before submission · [Denied](https://github.com/ericg1212/healthcare-claims-pipeline) finds which past denials are fixable · [Trust but Verify](https://github.com/ericg1212/ai-healthcare-pipeline) governs the AI that touches the records.
@@ -44,7 +46,13 @@ flowchart LR
     REV --> DAG
 ```
 
+![Pipeline flow: ingestion, transformation, AI enrichment, Gold layer](docs/pipeline_flow.png)
+
+<details><summary>Dagster asset graph (screenshot)</summary>
+
 ![Dagster Asset Graph](docs/dagster_asset_graph.png)
+
+</details>
 
 *8-asset Dagster pipeline — ingestion → staging → AI enrichment (parallel) → LLM-as-Judge → Gold/Review routing → dbt marts*
 
