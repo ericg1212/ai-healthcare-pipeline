@@ -30,20 +30,29 @@ Clinical documentation gaps are the leading driver of prior authorization denial
 ## Architecture
 
 ```mermaid
+%%{init: {"theme":"base","flowchart":{"curve":"basis","nodeSpacing":30,"rankSpacing":46,"padding":12},"themeVariables":{"fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","fontSize":"14px","textColor":"#E8EEF6","primaryTextColor":"#E8EEF6","lineColor":"#8FA3BF","edgeLabelBackground":"#16263D","clusterBkg":"#0F1B2D","clusterBorder":"#33475F","titleColor":"#E8EEF6"}}}%%
 flowchart LR
-    SYN["Synthea FHIR R4<br/>226 patients"] --> P["Python FHIR Parser<br/>4 tables"]
-    SYN -.->|archive upload| S3[("AWS S3<br/>raw FHIR JSON")]
-    P -->|write_pandas| RAW[("Snowflake RAW")]
-    RAW --> STG["dbt staging<br/>RAW → staging views"]
-    STG --> ENR["LLM Enrichment<br/>6-category scoring<br/>confidence < 0.55 → Review"]
-    ENR --> J["LLM-as-Judge<br/>blind audit, 5 triggers<br/>disagreement → Review"]
-    STG --> RUL["Structured Rules Engine<br/>6 flag checks<br/>any flag fired = conflict"]
-    J --> RT{"Gold / Review<br/>Routing Gate"}
-    RUL --> RT
-    RT -->|dual agreement| GOLD[("GOLD mart<br/>trusted for automation")]
-    RT -->|conflict / low confidence| REV[("REVIEW mart<br/>explainable reason")]
-    GOLD --> DAG["Dagster<br/>full asset graph"]
-    REV --> DAG
+    classDef src fill:#16263D,stroke:#56B4E9,stroke-width:2px,color:#E8EEF6
+    classDef proc fill:#16263D,stroke:#009E73,stroke-width:2px,color:#E8EEF6
+    classDef ai fill:#16263D,stroke:#E69F00,stroke-width:2px,color:#E8EEF6
+    classDef out fill:#16263D,stroke:#D55E00,stroke-width:2px,color:#E8EEF6
+    classDef orch fill:#16263D,stroke:#8FA3BF,stroke-width:1.5px,stroke-dasharray:4 3,color:#E8EEF6
+    SYN["Synthea FHIR R4<br/>226 patients"] --> P["Python parser"]
+    SYN -.->|archive| S3[("S3<br/>raw JSON")]
+    P --> RAW[("Snowflake RAW")] --> STG["dbt staging"]
+    STG --> ENR["LLM enrichment<br/>6 categories"]
+    ENR --> J["LLM-as-Judge<br/>blind audit"]
+    STG --> RUL["Rules engine<br/>6 checks"]
+    J & RUL --> RT{"Routing gate"}
+    RT -->|both agree| GOLD[("Gold<br/>trusted")]
+    RT -->|conflict / low confidence| REV[("Review<br/>with reason")]
+    DAG["Dagster"] -.->|orchestrates| P & STG & RT
+
+    class SYN,S3 src
+    class P,RAW,STG,RUL proc
+    class ENR,J ai
+    class RT,GOLD,REV out
+    class DAG orch
 ```
 
 ![Pipeline flow: ingestion, transformation, AI enrichment, Gold layer](docs/pipeline_flow.png)
