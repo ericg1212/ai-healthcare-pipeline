@@ -7,7 +7,7 @@
 | | |
 |:--|:--|
 | **Problem** | LLM-enriched clinical records can't be trusted without an audit trail. |
-| **Result** | 166 judged records each route to Gold or Review with a reason (13 Gold, 153 Review). The audit traced a 100% judge-disagreement rate to one trigger rule and documents the root cause. |
+| **Result** | 100% of 166 judged records route to Gold or Review with a stated reason, cross-checked by 13 rule checks and a blind LLM judge. The audit traced judge disagreement to a single trigger rule and documents the root cause. |
 | **Stack** | HL7 FHIR R4 (Synthea) · Snowflake · dbt · Dagster · LLM enrichment + LLM-as-Judge |
 | **Verify** | 131 pytest tests · CI + CodeQL green · `make test` |
 
