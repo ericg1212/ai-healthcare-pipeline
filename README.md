@@ -50,11 +50,7 @@ Clinical documentation gaps are the leading driver of prior authorization denial
 **Trust but verify:** The LLM and the rules engine must agree for a record to pass to Gold. Conflict or low confidence → Review, automatically, with a reason.
 
 
-<details><summary>Dagster asset graph (screenshot)</summary>
-
 ![Dagster Asset Graph](docs/dagster_asset_graph.png)
-
-</details>
 
 *8-asset Dagster pipeline — ingestion → staging → AI enrichment (parallel) → LLM-as-Judge → Gold/Review routing → dbt marts*
 
