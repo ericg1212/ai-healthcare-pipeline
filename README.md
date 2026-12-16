@@ -1,6 +1,6 @@
 # Trust but Verify: Clinical AI Governance Engine
 
-[![CI](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/ci.yml) [![CodeQL](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/codeql.yml/badge.svg)](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/codeql.yml) ![LLM](https://img.shields.io/badge/LLM-enrichment%20%2B%20judge-5A67D8?style=flat-square) ![Records](https://img.shields.io/badge/Clinical%20Records-26K-8b5cf6?style=flat-square) ![tests](https://img.shields.io/badge/tests-131-0072B2?style=flat-square) ![Python](https://img.shields.io/badge/Python-3.13-3B4656?style=flat-square) ![FHIR](https://img.shields.io/badge/FHIR-R4-3B4656?style=flat-square) ![Snowflake](https://img.shields.io/badge/Snowflake-warehouse-3B4656?style=flat-square) ![dbt](https://img.shields.io/badge/dbt-staging-3B4656?style=flat-square) ![Dagster](https://img.shields.io/badge/Dagster-8%20assets-3B4656?style=flat-square)
+[![CI](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/ci.yml) [![CodeQL](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/codeql.yml/badge.svg)](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/codeql.yml) ![LLM](https://img.shields.io/badge/LLM-enrichment%20%2B%20judge-CC79A7?style=flat-square) ![Records](https://img.shields.io/badge/Clinical%20Records-26K-009E73?style=flat-square) ![tests](https://img.shields.io/badge/tests-131-0072B2?style=flat-square) ![Python](https://img.shields.io/badge/Python-3.13-E69F00?style=flat-square&logo=python&logoColor=white) ![FHIR](https://img.shields.io/badge/FHIR-R4-D55E00?style=flat-square) ![Snowflake](https://img.shields.io/badge/Snowflake-warehouse-56B4E9?style=flat-square&logo=snowflake&logoColor=white) ![dbt](https://img.shields.io/badge/dbt-staging-D55E00?style=flat-square&logo=dbt&logoColor=white) ![Dagster](https://img.shields.io/badge/Dagster-8%20assets-CC79A7?style=flat-square)
 
 ### At a glance
 
@@ -152,8 +152,6 @@ LLM-as-Judge disagreement or rules engine conflict → Review queue with explain
 ---
 
 ## Stack
-
-[![Release](https://img.shields.io/github/v/release/ericg1212/ai-healthcare-pipeline?style=flat-square)](https://github.com/ericg1212/ai-healthcare-pipeline/releases) [![FHIR R4](https://img.shields.io/badge/HL7%20FHIR-R4-E8670A?style=flat-square)](https://hl7.org/fhir/R4/) [![AWS S3](https://img.shields.io/badge/AWS%20S3-232F3E?style=flat-square)](https://aws.amazon.com/s3/) [![Snowflake](https://img.shields.io/badge/Snowflake-29B5E8?style=flat-square&logo=snowflake&logoColor=white)](https://www.snowflake.com/) [![dbt](https://img.shields.io/badge/dbt-FF694B?style=flat-square)](https://www.getdbt.com/) [![Dagster](https://img.shields.io/badge/Dagster-4F43DD?style=flat-square)](https://dagster.io/) [![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 
 | Layer | Technology | Role |
 |---|---|---|
