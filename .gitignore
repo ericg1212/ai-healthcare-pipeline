@@ -21,9 +21,6 @@ dbt_pipeline/dbt_packages/
 dbt_pipeline/logs/
 dbt_pipeline/.user.yml
 
-# Great Expectations
-quality/great_expectations/uncommitted/
-
 # Dagster
 $DAGSTER_HOME/
 .tmp_dagster_home_*/
