@@ -18,7 +18,8 @@ WORKDIR /app
 # Debian libzstd1 HIGH (CVE-2026-124851), fixed in 1.5.7+dfsg-1+deb13u1: same targeted upgrade.
 # Debian OpenSSL HIGH (CVE-2026-107494, CVE-2026-124709), fixed in 3.5.10-1~deb13u1: same targeted upgrade.
 # Debian glibc HIGH (CVE-2026-136270), fixed in 2.41-12+deb13u6: same targeted upgrade.
-RUN apt-get update && apt-get install -y --no-install-recommends --only-upgrade zlib1g libzstd1 libssl3t64 openssl openssl-provider-legacy libc6 libc-bin \
+# Debian shadow-utils HIGH (CVE-2026-150246, login.defs + passwd), fixed in 1:4.17.5-0+deb13u1: same targeted upgrade.
+RUN apt-get update && apt-get install -y --no-install-recommends --only-upgrade zlib1g libzstd1 libssl3t64 openssl openssl-provider-legacy libc6 libc-bin login.defs passwd \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /usr/local/lib/python3.13/site-packages /usr/local/lib/python3.13/site-packages
