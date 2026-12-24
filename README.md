@@ -13,7 +13,7 @@
 
 **By [Eric B. Grynspan](https://www.linkedin.com/in/ericgrynspan/)** &nbsp;·&nbsp; [ericg1212.github.io](https://ericg1212.github.io/)
 
-![Trust but Verify results: 100% of 166 judged records routed with a reason, 26K source rows loaded, 131 automated tests; 24 checks in three layers: 13 rules, 6 AI quality scores, 5 judge triggers](docs/trust_panel.png)
+![Trust but Verify results: 100% of 166 judged records routed with a reason, 24 checks in place, 131 automated tests; the 24 checks are 13 rules, 6 AI quality scores and 5 judge triggers](docs/trust_panel.png)
 
 ## Architecture
 
