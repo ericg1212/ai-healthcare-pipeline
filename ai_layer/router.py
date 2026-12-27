@@ -6,7 +6,7 @@ Combines EnrichmentResult + JudgeVerdict + RulesEngine to assign each record
 one of three Gold states:
 
   enriched_clean               — judge agrees, no rules flags, confidence >= threshold
-  enriched_review_conflict     — judge disagrees OR rules engine flagged something
+  enriched_review_conflict     — judge disagrees, judge gave no verdict, OR rules engine flagged something
   enriched_review_low_confidence — judge agrees, no flags, but confidence < threshold
 """
 
@@ -31,7 +31,8 @@ CONFIDENCE_THRESHOLD = 0.55
 _engine = RulesEngine()
 
 
-def route(enrichment: EnrichmentResult, verdict: JudgeVerdict) -> GoldRecord:
+def route(enrichment: EnrichmentResult, verdict: JudgeVerdict | None) -> GoldRecord:
+    """Route one record. No verdict (a failed judge call) fails closed to Review."""
     if enrichment.record_type == "condition":
         record = ConditionRecord(
             patient_id=enrichment.patient_id,
@@ -47,12 +48,15 @@ def route(enrichment: EnrichmentResult, verdict: JudgeVerdict) -> GoldRecord:
         )
 
     rules_result = _engine.evaluate(record)
-    has_conflict = not verdict.judge_agrees or bool(rules_result.flags_triggered)
+    judge_agrees = verdict.judge_agrees if verdict else None
+    has_conflict = not judge_agrees or bool(rules_result.flags_triggered)
 
     if has_conflict:
         gold_status = "enriched_review_conflict"
         reasons = []
-        if not verdict.judge_agrees and verdict.disagreement_reason:
+        if verdict is None:
+            reasons.append("judge gave no verdict")
+        elif not judge_agrees and verdict.disagreement_reason:
             reasons.append(verdict.disagreement_reason)
         if rules_result.flags_triggered:
             reasons.append(f"rules: {', '.join(rules_result.flags_triggered)}")
@@ -73,8 +77,8 @@ def route(enrichment: EnrichmentResult, verdict: JudgeVerdict) -> GoldRecord:
         gold_status=gold_status,
         review_reason=review_reason,
         flags_triggered=rules_result.flags_triggered,
-        judge_agrees=verdict.judge_agrees,
-        corrected_confidence=verdict.corrected_confidence,
+        judge_agrees=judge_agrees,
+        corrected_confidence=verdict.corrected_confidence if verdict else None,
     )
 
 
@@ -83,10 +87,4 @@ def route_batch(
     verdicts: list[JudgeVerdict],
 ) -> list[GoldRecord]:
     verdict_map = {(v.patient_id, v.record_code): v for v in verdicts}
-    gold_records = []
-    for e in enrichments:
-        v = verdict_map.get((e.patient_id, e.record_code))
-        if v is None:
-            continue
-        gold_records.append(route(e, v))
-    return gold_records
+    return [route(e, verdict_map.get((e.patient_id, e.record_code))) for e in enrichments]
