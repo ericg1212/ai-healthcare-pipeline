@@ -18,30 +18,27 @@
 ## Architecture
 
 ```mermaid
-%%{init: {"theme":"base","fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","flowchart":{"curve":"linear","nodeSpacing":28,"rankSpacing":34,"padding":12,"wrappingWidth":320,"subGraphTitleMargin":{"top":6,"bottom":10}},"themeVariables":{"fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","fontSize":"14px","primaryTextColor":"#E8EEF6","textColor":"#E8EEF6","lineColor":"#8FA3BF","edgeLabelBackground":"#0F1B2D","clusterBkg":"#0F1B2D","clusterBorder":"#33475F","titleColor":"#9FB3CC"}}}%%
+%%{init: {"theme":"base","fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","flowchart":{"curve":"linear","nodeSpacing":16,"rankSpacing":24,"padding":8,"wrappingWidth":320,"subGraphTitleMargin":{"top":2,"bottom":4}},"themeVariables":{"fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","fontSize":"14px","primaryTextColor":"#E8EEF6","textColor":"#E8EEF6","lineColor":"#8FA3BF","edgeLabelBackground":"#0F1B2D","clusterBkg":"#0F1B2D","clusterBorder":"#33475F","titleColor":"#9FB3CC"}}}%%
 flowchart TB
     classDef step fill:#1B2D47,stroke:#4A6385,stroke-width:1px,color:#E8EEF6
     classDef gate fill:#1B2D47,stroke:#E69F00,stroke-width:2px,color:#E8EEF6
     classDef key fill:#E69F00,stroke:#E69F00,color:#0F1B2D
     classDef result fill:#1B2D47,stroke:#56B4E9,stroke-width:2px,color:#E8EEF6
 
-    subgraph S1["1 · INGEST · Dagster runs all 4 stages"]
+    subgraph S1["1 · INGEST · Dagster runs every stage"]
         direction LR
         A["FHIR R4 records<br/>226 test patients"] --> B[("Snowflake RAW<br/>4 tables")] --> C["dbt staging<br/>4 typed views"]
     end
-    subgraph S2["2 · CHECK TWICE, INDEPENDENTLY"]
+    subgraph S2["2 · CHECK TWICE"]
         direction LR
         E["LLM enrichment<br/>6 scores, schema-checked"] --> J{{"LLM judge<br/>blind to the rationale"}} ~~~ U{{"Rules engine<br/>6 deterministic checks"}}
     end
-    subgraph S3["3 · DECIDE"]
+    subgraph S3["3 · DECIDE · dbt marts"]
         direction LR
-        K["<b>Both must agree, confidence at least 0.55</b><br/>otherwise the record goes to Review"]
+        K["<b>Both must agree</b><br/>confidence 0.55 or higher"] -->|yes| G["<b>Gold</b><br/>cleared for use"]
+        K -->|no| R["<b>Review</b><br/>with the reason"]
     end
-    subgraph S4["4 · SERVE · dbt marts"]
-        direction LR
-        G["<b>Gold</b><br/>cleared for use"] ~~~ R["<b>Review</b><br/>with the stated reason"]
-    end
-    S1 --> S2 --> S3 --> S4
+    S1 --> S2 --> S3
 
     class A,B,C,E step
     class J,U gate
