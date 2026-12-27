@@ -124,6 +124,6 @@ class GoldRecord(BaseModel):
     ]
     review_reason: str | None = None
     flags_triggered: list[str] = Field(default_factory=list)
-    judge_agrees: bool
+    judge_agrees: bool | None  # None = the judge call failed
     corrected_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
     routed_at: datetime = Field(default_factory=datetime.utcnow)

@@ -27,8 +27,9 @@ flowchart TB
     classDef out fill:#16263D,stroke:#D55E00,stroke-width:2px,color:#E8EEF6
     classDef orch fill:#16263D,stroke:#8FA3BF,stroke-width:1.5px,stroke-dasharray:4 3,color:#E8EEF6
     SYN["Synthea FHIR R4<br/>226 patients, S3 archive"] --> RAW[("Snowflake RAW<br/>4 tables")] --> STG["dbt staging, 4 views<br/>Dagster runs the pipeline"]
-    STG --> ENR["LLM enrichment<br/>6 quality scores"] --> J["LLM-as-Judge<br/>never sees AI reasoning"]
-    STG ---> RUL["Rules engine<br/>6 deterministic checks"]
+    STG --> ENR["LLM enrichment<br/>6 quality scores"]
+    ENR --> J["LLM-as-Judge<br/>never sees AI reasoning"]
+    ENR --> RUL["Rules engine<br/>6 deterministic checks"]
     J & RUL --> RT["<b>Both must agree</b><br/>confidence 0.55 or higher"]
     RT -->|yes| GOLD[("Gold<br/>cleared for use")]
     RT -->|no| REV[("Review<br/>with the reason")]
@@ -53,7 +54,7 @@ flowchart TB
 
 | Metric | Value |
 |---|---|
-| Records enriched | 174 (166 judged; 8 judge API errors; 26 enrichment errors) |
+| Records enriched | 174 (166 judged; 8 judge API errors; 26 enrichment errors). A failed judge call now routes to Review; this run predates that |
 | Avg overall_confidence | 0.584 across conditions + medications |
 | Judge disagreement, raw (v1 prompt) | **166 of 166 (100%, 95% CI 97.7-100%)** |
 | **Gold clean, as reported** | **13 of 166 (7.8%, 95% CI 4.6-12.9%)**, after the post-hoc exemption below |
