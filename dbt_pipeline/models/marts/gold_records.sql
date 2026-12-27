@@ -7,6 +7,7 @@ select
     record_code,
     record_description,
     overall_confidence,
+    gold_status,
     flags_triggered,
     judge_agrees,
     corrected_confidence,

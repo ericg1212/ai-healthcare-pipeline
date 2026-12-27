@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: gold_records
-    description: "Enriched records that passed LLM-as-Judge and rules engine review. Trusted for downstream analytics."
+    description: "Enriched records that passed LLM-as-Judge and rules engine review."
     columns:
       - name: patient_id
         tests:

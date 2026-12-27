@@ -13,7 +13,7 @@
 
 **By [Eric B. Grynspan](https://www.linkedin.com/in/ericgrynspan/)** &nbsp;·&nbsp; [ericg1212.github.io](https://ericg1212.github.io/)
 
-![Trust but Verify results: 100% of 166 judged records routed with a reason, 24 checks in place, 131 automated tests; the 24 checks are 13 rules, 6 AI quality scores and 5 judge triggers](docs/trust_panel.png)
+![Trust but Verify results: 100% of 166 judged records routed with a reason, 37 checks in place, 131 automated tests; the 37 checks are 19 dbt data tests, 13 rules (6 routing, 7 offline audit) and 5 judge triggers](docs/trust_panel.png)
 
 ## Architecture
 
@@ -147,7 +147,7 @@ LLM-as-Judge disagreement or rules engine conflict → Review queue with explain
 | Test data | Python FHIR R4 (Synthea) | PHI-free patient population — 226 patients, 26K source rows |
 | Raw archive | AWS S3 | Raw FHIR JSON uploaded before the load (archive, not the load source) |
 | Warehouse | Snowflake | RAW (loaded with `write_pandas`, 4 tables) → staging → GOLD / REVIEW marts |
-| Transformation | dbt | Staging views + `gold_records` / `review_records` marts |
+| Transformation | dbt | Staging views + `gold_records` / `review_records` marts, with 19 data tests; the pipeline runs `dbt build`, so a failed test stops it |
 | AI enrichment | LLM API (Anthropic) | 6-category enrichment + LLM-as-Judge blind audit, both prompt-cached |
 | Orchestration | Dagster | 8 software-defined assets — ingestion → enrichment → routing → marts |
 | CI | GitHub Actions | lint, pytest, CodeQL |
