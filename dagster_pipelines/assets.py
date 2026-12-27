@@ -102,10 +102,10 @@ def snowflake_raw_tables(context) -> MaterializeResult:
     compute_kind="dbt",
 )
 def dbt_staging_models(context) -> MaterializeResult:
-    """Run dbt staging layer (stg_person, stg_condition, stg_medication, stg_encounter)."""
+    """Build and test the dbt staging layer (stg_person, stg_condition, stg_medication, stg_encounter)."""
     result = subprocess.run(
         [
-            str(Path(sys.executable).parent / "dbt"), "run",
+            str(Path(sys.executable).parent / "dbt"), "build",
             "--select", "staging",
             "--project-dir", str(DBT_PROJECT_DIR),
             "--profiles-dir", str(DBT_PROJECT_DIR),
@@ -118,7 +118,7 @@ def dbt_staging_models(context) -> MaterializeResult:
     context.log.info(result.stdout)
     if result.returncode != 0:
         context.log.error(result.stderr)
-        raise RuntimeError(f"dbt run failed:\n{result.stderr}")
+        raise RuntimeError(f"dbt build failed:\n{result.stderr}")
 
     # Count models completed from dbt output
     completed = result.stdout.count("OK created sql view")
@@ -395,10 +395,10 @@ def gold_review_routing(context) -> MaterializeResult:
     compute_kind="dbt",
 )
 def dbt_mart_models(context) -> MaterializeResult:
-    """Run dbt marts layer (gold_records, review_records) against GOLD.GOLD_RECORDS."""
+    """Build and test the dbt marts layer (gold_records, review_records) against GOLD.GOLD_RECORDS."""
     result = subprocess.run(
         [
-            str(Path(sys.executable).parent / "dbt"), "run",
+            str(Path(sys.executable).parent / "dbt"), "build",
             "--select", "marts",
             "--project-dir", str(DBT_PROJECT_DIR),
             "--profiles-dir", str(DBT_PROJECT_DIR),
@@ -411,7 +411,7 @@ def dbt_mart_models(context) -> MaterializeResult:
     context.log.info(result.stdout)
     if result.returncode != 0:
         context.log.error(result.stderr)
-        raise RuntimeError(f"dbt run failed:\n{result.stderr}")
+        raise RuntimeError(f"dbt build failed:\n{result.stderr}")
 
     completed = result.stdout.count("OK created sql table")
     return MaterializeResult(
