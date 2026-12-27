@@ -18,28 +18,35 @@
 ## Architecture
 
 ```mermaid
-%%{init: {"theme":"base","flowchart":{"curve":"basis","nodeSpacing":18,"rankSpacing":24,"padding":6,"diagramPadding":4},"themeVariables":{"fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","fontSize":"13px","textColor":"#E8EEF6","primaryTextColor":"#E8EEF6","lineColor":"#8FA3BF","edgeLabelBackground":"#16263D","clusterBkg":"#0F1B2D","clusterBorder":"#33475F","titleColor":"#E8EEF6"}}}%%
+%%{init: {"theme":"base","flowchart":{"curve":"basis","nodeSpacing":18,"rankSpacing":30,"wrappingWidth":360,"padding":8,"diagramPadding":6,"subGraphTitleMargin":{"top":6,"bottom":14}},"themeVariables":{"fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","fontSize":"13px","textColor":"#E8EEF6","primaryTextColor":"#E8EEF6","lineColor":"#8FA3BF","edgeLabelBackground":"#16263D","clusterBkg":"#0F1B2D","clusterBorder":"#33475F","titleColor":"#E8EEF6"}}}%%
 flowchart TB
     classDef src fill:#16263D,stroke:#56B4E9,stroke-width:2px,color:#E8EEF6
     classDef proc fill:#16263D,stroke:#009E73,stroke-width:2px,color:#E8EEF6
-    classDef ai fill:#16263D,stroke:#E69F00,stroke-width:2px,color:#E8EEF6
+    classDef gate fill:#16263D,stroke:#E69F00,stroke-width:2px,color:#E8EEF6
+    classDef hero fill:#E69F00,stroke:#E69F00,stroke-width:2px,color:#0F1B2D
     classDef out fill:#16263D,stroke:#D55E00,stroke-width:2px,color:#E8EEF6
     classDef orch fill:#16263D,stroke:#8FA3BF,stroke-width:1.5px,stroke-dasharray:4 3,color:#E8EEF6
-    SYN["Synthea FHIR R4<br/>226 patients"] --> P["Python parser"]
-    SYN -.->|archive| S3[("S3<br/>raw JSON")]
-    P --> RAW[("Snowflake RAW")] --> STG["dbt staging"]
-    STG --> ENR["LLM enrichment<br/>6 categories"]
-    ENR --> J["LLM-as-Judge<br/>blind audit"]
-    STG --> RUL["Rules engine<br/>6 routing + 7 audit checks"]
-    J & RUL --> RT{"Routing gate"}
-    RT -->|both agree| GOLD[("Gold<br/>trusted")]
-    RT -->|conflict / low confidence| REV[("Review<br/>with reason")]
-    DAG["Dagster"] -.->|orchestrates| P & STG & RT
+
+    SYN["Synthea FHIR R4<br/>226 test patients"] --> RAW["Snowflake RAW · 4 tables<br/>parsed in Python"]
+    SYN -.->|archive| S3["S3<br/>raw JSON"]
+    RAW --> STG["dbt staging<br/>4 typed views"]
+
+        ENR["LLM enrichment<br/>6 quality scores, structured output"] --> PY{{"Pydantic gate<br/>overall score must match its parts"}}
+        PY --> J["<b>Check 1 · LLM-as-Judge</b><br/>sees scores, never the rationale"]
+
+
+    STG --> ENR
+    STG --> RUL["<b>Check 2 · Rules engine</b><br/>6 deterministic checks<br/>same input, same answer"]
+    J & RUL --> RT["<b>Both must agree to reach Gold</b><br/>judge agrees · no rule fires<br/>confidence 0.55 or higher"]
+    RT -->|all three hold| GOLD["Gold<br/>gold_records"]
+    RT -->|any one fails| REV["Review, with the reason<br/>review_records"]
+    DAG["Dagster<br/>8 assets, end to end"] -.-> RAW
 
     class SYN,S3 src
-    class P,RAW,STG,RUL proc
-    class ENR,J ai
-    class RT,GOLD,REV out
+    class RAW,STG,ENR,J,RUL proc
+    class PY gate
+    class RT hero
+    class GOLD,REV out
     class DAG orch
 ```
 
