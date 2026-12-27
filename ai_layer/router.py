@@ -86,5 +86,6 @@ def route_batch(
     enrichments: list[EnrichmentResult],
     verdicts: list[JudgeVerdict],
 ) -> list[GoldRecord]:
-    verdict_map = {(v.patient_id, v.record_code): v for v in verdicts}
-    return [route(e, verdict_map.get((e.patient_id, e.record_code))) for e in enrichments]
+    # Record type is part of the key: a condition and a medication can share a code
+    verdict_map = {(v.patient_id, v.record_type, v.record_code): v for v in verdicts}
+    return [route(e, verdict_map.get((e.patient_id, e.record_type, e.record_code))) for e in enrichments]
