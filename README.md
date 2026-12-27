@@ -47,10 +47,6 @@ flowchart TB
 **Trust but verify:** The LLM and the rules engine must agree for a record to pass to Gold. Conflict or low confidence → Review, automatically, with a reason.
 
 
-![Dagster Asset Graph](docs/dagster_asset_graph.png)
-
-*8-asset Dagster pipeline — ingestion → staging → AI enrichment (parallel) → LLM-as-Judge → Gold/Review routing → dbt marts*
-
 ---
 
 ## Results
