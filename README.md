@@ -18,36 +18,35 @@
 ## Architecture
 
 ```mermaid
-%%{init: {"theme":"base","flowchart":{"curve":"basis","nodeSpacing":18,"rankSpacing":30,"wrappingWidth":360,"padding":8,"diagramPadding":6,"subGraphTitleMargin":{"top":6,"bottom":14}},"themeVariables":{"fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","fontSize":"13px","textColor":"#E8EEF6","primaryTextColor":"#E8EEF6","lineColor":"#8FA3BF","edgeLabelBackground":"#16263D","clusterBkg":"#0F1B2D","clusterBorder":"#33475F","titleColor":"#E8EEF6"}}}%%
+%%{init: {"theme":"base","fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","flowchart":{"curve":"linear","nodeSpacing":28,"rankSpacing":34,"padding":12,"wrappingWidth":320,"subGraphTitleMargin":{"top":6,"bottom":10}},"themeVariables":{"fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","fontSize":"14px","primaryTextColor":"#E8EEF6","textColor":"#E8EEF6","lineColor":"#8FA3BF","edgeLabelBackground":"#0F1B2D","clusterBkg":"#0F1B2D","clusterBorder":"#33475F","titleColor":"#9FB3CC"}}}%%
 flowchart TB
-    classDef src fill:#16263D,stroke:#56B4E9,stroke-width:2px,color:#E8EEF6
-    classDef proc fill:#16263D,stroke:#009E73,stroke-width:2px,color:#E8EEF6
-    classDef gate fill:#16263D,stroke:#E69F00,stroke-width:2px,color:#E8EEF6
-    classDef hero fill:#E69F00,stroke:#E69F00,stroke-width:2px,color:#0F1B2D
-    classDef out fill:#16263D,stroke:#D55E00,stroke-width:2px,color:#E8EEF6
-    classDef orch fill:#16263D,stroke:#8FA3BF,stroke-width:1.5px,stroke-dasharray:4 3,color:#E8EEF6
+    classDef step fill:#1B2D47,stroke:#4A6385,stroke-width:1px,color:#E8EEF6
+    classDef gate fill:#1B2D47,stroke:#E69F00,stroke-width:2px,color:#E8EEF6
+    classDef key fill:#E69F00,stroke:#E69F00,color:#0F1B2D
+    classDef result fill:#1B2D47,stroke:#56B4E9,stroke-width:2px,color:#E8EEF6
 
-    SYN["Synthea FHIR R4<br/>226 test patients"] --> RAW["Snowflake RAW · 4 tables<br/>parsed in Python"]
-    SYN -.->|archive| S3["S3<br/>raw JSON"]
-    RAW --> STG["dbt staging<br/>4 typed views"]
+    subgraph S1["1 · INGEST · Dagster runs all 4 stages"]
+        direction LR
+        A["FHIR R4 records<br/>226 test patients"] --> B[("Snowflake RAW<br/>4 tables")] --> C["dbt staging<br/>4 typed views"]
+    end
+    subgraph S2["2 · CHECK TWICE, INDEPENDENTLY"]
+        direction LR
+        E["LLM enrichment<br/>6 scores, schema-checked"] --> J{{"LLM judge<br/>blind to the rationale"}} ~~~ U{{"Rules engine<br/>6 deterministic checks"}}
+    end
+    subgraph S3["3 · DECIDE"]
+        direction LR
+        K["<b>Both must agree, confidence at least 0.55</b><br/>otherwise the record goes to Review"]
+    end
+    subgraph S4["4 · SERVE · dbt marts"]
+        direction LR
+        G["<b>Gold</b><br/>cleared for use"] ~~~ R["<b>Review</b><br/>with the stated reason"]
+    end
+    S1 --> S2 --> S3 --> S4
 
-        ENR["LLM enrichment<br/>6 quality scores, structured output"] --> PY{{"Pydantic gate<br/>overall score must match its parts"}}
-        PY --> J["<b>Check 1 · LLM-as-Judge</b><br/>sees scores, never the rationale"]
-
-
-    STG --> ENR
-    STG --> RUL["<b>Check 2 · Rules engine</b><br/>6 deterministic checks<br/>same input, same answer"]
-    J & RUL --> RT["<b>Both must agree to reach Gold</b><br/>judge agrees · no rule fires<br/>confidence 0.55 or higher"]
-    RT -->|all three hold| GOLD["Gold<br/>gold_records"]
-    RT -->|any one fails| REV["Review, with the reason<br/>review_records"]
-    DAG["Dagster<br/>8 assets, end to end"] -.-> RAW
-
-    class SYN,S3 src
-    class RAW,STG,ENR,J,RUL proc
-    class PY gate
-    class RT hero
-    class GOLD,REV out
-    class DAG orch
+    class A,B,C,E step
+    class J,U gate
+    class K key
+    class G,R result
 ```
 
 ### How it works
