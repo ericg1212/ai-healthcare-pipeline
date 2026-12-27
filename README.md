@@ -27,7 +27,7 @@ flowchart TB
     classDef out fill:#16263D,stroke:#D55E00,stroke-width:2px,color:#E8EEF6
     classDef orch fill:#16263D,stroke:#8FA3BF,stroke-width:1.5px,stroke-dasharray:4 3,color:#E8EEF6
     SYN["Synthea FHIR R4<br/>226 patients, S3 archive"] --> RAW[("Snowflake RAW<br/>4 tables")] --> STG["dbt staging, 4 views<br/>Dagster runs the pipeline"]
-    STG --> ENR["LLM enrichment<br/>6 quality scores"] --> J["LLM-as-Judge<br/>blind to the rationale"]
+    STG --> ENR["LLM enrichment<br/>6 quality scores"] --> J["LLM-as-Judge<br/>never sees AI reasoning"]
     STG ---> RUL["Rules engine<br/>6 deterministic checks"]
     J & RUL --> RT["<b>Both must agree</b><br/>confidence 0.55 or higher"]
     RT -->|yes| GOLD[("Gold<br/>cleared for use")]
