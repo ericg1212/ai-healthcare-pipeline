@@ -107,15 +107,15 @@ def create_tables(conn):
 
 def load_table(conn, table: str, records: list) -> int:
     if not records:
-        print(f"  No records for {table}, skipping")
-        return 0
+        raise ValueError(f"no records parsed for {table}: check the FHIR files before loading")
     df = pd.DataFrame(records)
     df.columns = [c.upper() for c in df.columns]
     success, _, nrows, _ = write_pandas(
         conn, df, table_name=table, schema="RAW", database="AI_HEALTHCARE"
     )
-    if success:
-        print(f"  Loaded {nrows} rows -> RAW.{table}")
+    if not success or nrows != len(df):
+        raise RuntimeError(f"RAW.{table}: wrote {nrows} of {len(df)} rows")
+    print(f"  Loaded {nrows} rows -> RAW.{table}")
     return nrows
 
 

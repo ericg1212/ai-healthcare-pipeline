@@ -27,7 +27,7 @@ body:
         - dbt_pipeline
         - dagster_pipelines
         - RAG / vector store
-        - Dashboard (Streamlit)
+        - Dagster assets
         - CI / security
         - Other
     validations:

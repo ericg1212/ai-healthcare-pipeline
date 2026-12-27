@@ -58,6 +58,7 @@ def load_conditions(limit: int) -> list[ConditionRecord]:
             f"""
             SELECT patient_id, condition_code, condition_description, onset_date
             FROM stg_condition
+            ORDER BY patient_id, condition_code
             LIMIT {limit}
             """
         )
@@ -129,6 +130,7 @@ def load_medications(limit: int) -> list[MedicationRecord]:
             f"""
             SELECT patient_id, medication_code, medication_description, start_date
             FROM stg_medication
+            ORDER BY patient_id, medication_code
             LIMIT {limit}
             """
         )

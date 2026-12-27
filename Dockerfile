@@ -31,6 +31,6 @@ RUN python -m pip uninstall -y pip
 
 COPY . .
 
-EXPOSE 8501
+EXPOSE 3000
 
-CMD ["streamlit", "run", "streamlit_app/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+CMD ["dagster", "dev", "-h", "0.0.0.0", "-p", "3000"]

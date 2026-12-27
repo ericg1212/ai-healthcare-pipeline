@@ -307,7 +307,7 @@ def gold_review_routing(context) -> MaterializeResult:
     context.log.info(f"Gold status counts: {counts}")
 
     # Build lookup so rationale (stored on EnrichmentResult) can be joined at write time.
-    enrichment_map = {(e.patient_id, e.record_code): e for e in enrichments}
+    enrichment_map = {(e.patient_id, e.record_type, e.record_code): e for e in enrichments}
 
     conn = snowflake.connector.connect(
         account=os.environ["SNOWFLAKE_ACCOUNT"],
@@ -345,7 +345,7 @@ def gold_review_routing(context) -> MaterializeResult:
         cur.execute("DELETE FROM GOLD.GOLD_RECORDS WHERE run_id = %s", (run_id,))
         rows = []
         for r in gold_records:
-            e = enrichment_map.get((r.patient_id, r.record_code))
+            e = enrichment_map.get((r.patient_id, r.record_type, r.record_code))
             rows.append((
                 r.patient_id,
                 r.record_type,
