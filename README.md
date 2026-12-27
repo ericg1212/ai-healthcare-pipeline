@@ -18,28 +18,28 @@
 ## Architecture
 
 ```mermaid
-%%{init: {"theme":"base","flowchart":{"curve":"basis","nodeSpacing":18,"rankSpacing":24,"padding":6,"diagramPadding":4},"themeVariables":{"fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","fontSize":"13px","textColor":"#E8EEF6","primaryTextColor":"#E8EEF6","lineColor":"#8FA3BF","edgeLabelBackground":"#16263D","clusterBkg":"#0F1B2D","clusterBorder":"#33475F","titleColor":"#E8EEF6"}}}%%
+%%{init: {"theme":"base","fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","flowchart":{"curve":"basis","nodeSpacing":22,"rankSpacing":30,"padding":8,"diagramPadding":4,"wrappingWidth":300},"themeVariables":{"fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","fontSize":"13px","textColor":"#E8EEF6","primaryTextColor":"#E8EEF6","lineColor":"#8FA3BF","edgeLabelBackground":"#16263D","clusterBkg":"#0F1B2D","clusterBorder":"#33475F","titleColor":"#E8EEF6"}}}%%
 flowchart TB
     classDef src fill:#16263D,stroke:#56B4E9,stroke-width:2px,color:#E8EEF6
     classDef proc fill:#16263D,stroke:#009E73,stroke-width:2px,color:#E8EEF6
-    classDef ai fill:#16263D,stroke:#E69F00,stroke-width:2px,color:#E8EEF6
+    classDef gate fill:#16263D,stroke:#E69F00,stroke-width:2px,color:#E8EEF6
+    classDef key fill:#E69F00,stroke:#E69F00,stroke-width:2px,color:#0F1B2D
     classDef out fill:#16263D,stroke:#D55E00,stroke-width:2px,color:#E8EEF6
     classDef orch fill:#16263D,stroke:#8FA3BF,stroke-width:1.5px,stroke-dasharray:4 3,color:#E8EEF6
-    SYN["Synthea FHIR R4<br/>226 patients"] --> P["Python parser"]
+    SYN["Synthea FHIR R4<br/>226 patients"] --> RAW[("Snowflake RAW<br/>4 tables")] --> STG["dbt staging<br/>4 views"]
     SYN -.->|archive| S3[("S3<br/>raw JSON")]
-    P --> RAW[("Snowflake RAW")] --> STG["dbt staging"]
-    STG --> ENR["LLM enrichment<br/>6 categories"]
-    ENR --> J["LLM-as-Judge<br/>blind audit"]
-    STG --> RUL["Rules engine<br/>6 routing + 7 audit checks"]
-    J & RUL --> RT{"Routing gate"}
-    RT -->|both agree| GOLD[("Gold<br/>trusted")]
-    RT -->|conflict / low confidence| REV[("Review<br/>with reason")]
-    DAG["Dagster"] -.->|orchestrates| P & STG & RT
+    STG --> ENR["LLM enrichment<br/>6 quality scores"] --> J["LLM-as-Judge<br/>blind to the rationale"]
+    STG --> RUL["Rules engine<br/>6 deterministic checks"]
+    J & RUL --> RT["<b>Both must agree</b><br/>confidence 0.55 or higher"]
+    RT -->|yes| GOLD[("Gold<br/>cleared for use")]
+    RT -->|no| REV[("Review<br/>with the reason")]
+    DAG["Dagster<br/>8 assets"] -.->|orchestrates| RAW
 
     class SYN,S3 src
-    class P,RAW,STG,RUL proc
-    class ENR,J ai
-    class RT,GOLD,REV out
+    class RAW,STG,ENR proc
+    class J,RUL gate
+    class RT key
+    class GOLD,REV out
     class DAG orch
 ```
 
