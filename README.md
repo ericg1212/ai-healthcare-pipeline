@@ -7,7 +7,7 @@
 | | |
 |:--|:--|
 | **Problem** | LLM-enriched clinical records can't be trusted without an audit trail. |
-| **Result** | 100% of 166 judged records route to Gold or Review with a stated reason, cross-checked by 13 rule checks and a blind LLM judge. The audit traced judge disagreement to a single trigger rule and documents the root cause. |
+| **Result** | 100% of 166 judged records route to Gold or Review with a stated reason, cross-checked by 6 live rule checks and a blind LLM judge (7 more rule checks run in an offline audit). The judge disagreed with every record; the audit traced 152 of the 166 to one trigger rule. The Gold rate is not yet validated by hand labels. |
 | **Stack** | HL7 FHIR R4 (Synthea) · Snowflake · dbt · Dagster · LLM enrichment + LLM-as-Judge |
 | **Verify** | 131 pytest tests · CI + CodeQL green · `make test` |
 
@@ -43,7 +43,7 @@ flowchart TB
 
 ### How it works
 
-[CMS-0057-F](https://www.cms.gov/newsroom/fact-sheets/cms-interoperability-prior-authorization-final-rule-cms-0057-f) requires impacted payers to give a specific reason for each denied prior authorization (drugs excluded), starting in 2026. This pipeline holds AI output to the same standard: every LLM output is cross-validated by a deterministic rules engine, confidence scores flag uncertainty before it reaches production, and any conflict routes to a human review queue with an explainable reason. The result is a two-tier output — a **Gold layer** you can trust for automated action and a **Review layer** with a traceable reason for every flagged record.
+[CMS-0057-F](https://www.cms.gov/newsroom/fact-sheets/cms-interoperability-prior-authorization-final-rule-cms-0057-f) requires impacted payers to give a specific reason for each denied prior authorization (drugs excluded), starting in 2026. This pipeline borrows that idea for AI output: every enriched record is also checked by a deterministic rules engine, low confidence is flagged, and any conflict goes to Review with a stated reason. The result is two tiers: a **Gold layer** of records that passed every check and a **Review layer** with a reason for every flagged record. It is a demonstration on generated data, not a clinical tool.
 
 **Trust but verify:** The LLM and the rules engine must agree for a record to pass to Gold. Conflict or low confidence → Review, automatically, with a reason.
 
@@ -54,7 +54,7 @@ flowchart TB
 
 | Metric | Value |
 |---|---|
-| Records enriched | 174 (166 judged; 8 judge API errors; 26 enrichment errors). A failed judge call now routes to Review; this run predates that |
+| Records enriched | 174 (166 judged; 8 judge API errors; 26 more records failed enrichment and were not routed). A failed judge call now routes to Review; this run predates that |
 | Avg overall_confidence | 0.584 across conditions + medications |
 | Judge disagreement, raw (v1 prompt) | **166 of 166 (100%, 95% CI 97.7-100%)** |
 | **Gold clean, as reported** | **13 of 166 (7.8%, 95% CI 4.6-12.9%)**, after the post-hoc exemption below |
@@ -65,8 +65,7 @@ flowchart TB
 | Root cause of the 100% | v1 trigger 1 qualifies on "no onset date" (true for 174/174: onset is not an enrichment input) or a "3-character ICD-10 code" (true for 0/174), so it fires on any score >= 0.85 (152 of 166, 91.6%) |
 | Judge categories cited (v1) | coding_accuracy 141, diagnosis_specificity 81, drug_condition_alignment 16, medication_appropriateness 12, clinical_urgency 3 |
 | Rubric v2, offline | Qualifiers applied as written fire on 0 of 166 records, so the projected Gold rate is the confidence gate alone (119 of 166 = 71.7%, CI 64.4-78.0%). It is not a quality estimate and is unvalidated; v2 is not wired into the router |
-| Prompt cache hit rate | ~90%+ on batches > 10 records |
-| Pydantic validation failures | Raised at parse time, zero silent failures downstream |
+| Pydantic validation failures | Raised at parse time and counted as errors |
 
 > **How to read the 7.8%:** one run on 174 Synthea test records. It is a post-hoc figure, not a performance benchmark and not evidence about real EHR data. The v1 judge disagreed with every record, so that gate was not discriminating. What holds: every non-Gold record carries an explainable reason, and the routing is reproducible from the saved export. **Validation status:** pending, so the Gold rate is uncalibrated. Protocol: `python -m quality.judge_eval sample <export.json> <sheet.csv>` writes a blind, seeded 50-record sheet (25 medications, 12 non-disorder conditions, 13 disorder conditions; no judge verdict shown). After hand-labeling each row Y/N (all six scores clinically defensible?), `python -m quality.judge_eval score <export.json> <labeled.csv>` reports sensitivity, specificity, precision and Cohen's kappa with 95% Wilson intervals for the judge and for the Gold gate. A judge re-run with a corrected prompt follows the labeling.
 
@@ -74,7 +73,7 @@ flowchart TB
 
 ## Why Dual Validation?
 
-A single confidence score only tells you how certain the model is about its own output — it cannot catch domain rule violations a generalist model might miss. Two orthogonal validators, two different failure modes:
+A single confidence score only tells you how certain the model is about its own output — it cannot catch domain rule violations a generalist model might miss. Two validators, two different failure modes:
 
 | Validator | Failure Mode It Catches |
 |---|---|
@@ -87,7 +86,7 @@ Both must agree for Gold. One disagrees → Review, with a reason.
 
 ## AI Layer
 
-Four components run on every record — all four are live.
+Four components, all live. Enrichment runs first; the judge and the rules engine then check each enriched record before routing.
 
 **1. LLM Enrichment** ✓ Live
 
@@ -118,11 +117,11 @@ When the judge disagrees, it returns `corrected_confidence`, the specific `disag
 
 **3. Structured Rules Engine** ✓ Live
 
-Deterministic Python — 6 flag checks named after the scoring dimensions (diagnosis specificity, clinical urgency, coding accuracy, medication appropriateness, drug-condition alignment, comorbidity risk). Runs parallel to the LLM on every record. Any flag fired routes the record to Review as a conflict, and the `review_reason` names the flags.
+Deterministic Python — 6 flag checks named after the scoring dimensions (diagnosis specificity, clinical urgency, coding accuracy, medication appropriateness, drug-condition alignment, comorbidity risk). Runs at routing, on every enriched record. Any flag fired routes the record to Review as a conflict, and the `review_reason` names the flags.
 
 **4. Gold / Review Routing** ✓ Live
 
-LLM-as-Judge disagreement or rules engine conflict → Review queue with explainable reason. Full agreement → Gold layer. Three Gold record states: `enriched_clean` (trusted for downstream analytics), `enriched_review_conflict` (judge disagrees or rules fired), `enriched_review_low_confidence` (both agree but confidence < 0.55). Each Review record carries a `review_reason` string — a human-readable explanation of exactly why it was flagged.
+LLM-as-Judge disagreement or rules engine conflict → Review queue with explainable reason. Full agreement → Gold layer. Three Gold record states: `enriched_clean` (passed every check), `enriched_review_conflict` (judge disagrees or rules fired), `enriched_review_low_confidence` (both agree but confidence < 0.55). Each Review record carries a `review_reason` string — a human-readable explanation of exactly why it was flagged.
 
 ---
 
@@ -130,10 +129,10 @@ LLM-as-Judge disagreement or rules engine conflict → Review queue with explain
 
 | Decision | Why |
 |---|---|
-| **`tool_use` over free-text parsing** | Structured output enforced at the API level — malformed JSON is impossible, Pydantic validates at parse time |
+| **`tool_use` over free-text parsing** | The model must answer through a typed tool call, and Pydantic rejects anything that does not fit |
 | **Prompt caching** | Identical ~2,000-token system prompt across every record — calls 2–N cost ~10% of call 1 |
 | **`model_validator` on `overall_confidence`** | HIGH overall confidence can't mask LOW category scores — ≤0.25 divergence enforced at parse time |
-| **Rationale hidden from the Judge** | Anchoring bias — a judge that sees the reasoning rationalizes instead of auditing |
+| **Rationale hidden from the Judge** | Reduces anchoring: a judge that sees the reasoning may be swayed by it |
 | **Deterministic rules alongside the LLM** | High-alert medication and comorbidity flags need a stable, auditable floor — LLMs drift run-to-run |
 | **Confidence threshold below batch average** | 0.55 sits under the observed 0.584, so records at the mean clear the confidence gate; conflicts, not confidence, drive most Review routing (114 of 153). Raise the threshold to widen human review once capacity is known |
 | **Terminology validation before enrichment** | Drifted SNOMED/RxNorm codes produce confident but wrong enrichments — the validator runs in the `run_enrichment` CLI before any LLM call (the Dagster assets do not call it) |
@@ -162,7 +161,7 @@ LLM-as-Judge disagreement or rules engine conflict → Review queue with explain
 make test   # pytest with coverage
 ```
 
-131 tests, concentrated on the deterministic governance components: the Structured Rules Engine (12, plus parametrized coverage of every acute, chronic, vague-term and high-alert-medication list entry), the rules v2 audit (7 extra checks: code format, future and pre-1900 dates, flat scoring, confidence mismatch, weak rationales, cross-type scoring, plus a duplicate-record batch check), the terminology validator (10 — SNOMED/RxNorm code drift), the LLM-as-Judge layer (13 — trigger rules and judge evaluation) and 1 placeholder. The enricher and router are exercised by the demo run rather than by unit tests. CI runs lint + pytest on every push; CodeQL scans weekly.
+131 tests, concentrated on the deterministic governance components: the Structured Rules Engine (12, plus parametrized coverage of every acute, chronic, vague-term and high-alert-medication list entry), the rules v2 audit (7 extra checks: code format, future and pre-1900 dates, flat scoring, confidence mismatch, weak rationales, cross-type scoring, plus a duplicate-record batch check), the terminology validator (10 — SNOMED/RxNorm code drift), the LLM-as-Judge layer (13 — trigger rules and judge evaluation) and the router (1 — a missing judge verdict goes to Review). The enricher has no unit tests; it was exercised by the published run. CI runs lint + pytest on every push; CodeQL scans weekly.
 
 **Rules v2 audit** (`python -m quality.rules_audit <export.json>`, offline, no API calls): on the saved 174-record export it flags 1 record, an ICD-10 code (`C32.3`) in a SNOMED field. That record had already been routed to Review, so the published 13 Gold / 153 Review split is unchanged. A reverse cross-type rule was dropped after the export showed the model scores drug "specificity" as RxNorm code specificity (88 of 88 medications), so it only produced noise.
 
@@ -201,7 +200,7 @@ All patient records are generated by the Synthea patient generator. No real PHI 
 
 ---
 
-**Part of a three-project series:** [Cleared](https://github.com/ericg1212/agentic-rcm-pipeline) stops denials before submission · [Denied](https://github.com/ericg1212/healthcare-claims-pipeline) shows why claims get denied, from CMS data · [Trust but Verify](https://github.com/ericg1212/ai-healthcare-pipeline) governs the AI that touches the records.
+**Part of a three-project series:** [Cleared](https://github.com/ericg1212/agentic-rcm-pipeline) is built to catch likely denials before submission · [Denied](https://github.com/ericg1212/healthcare-claims-pipeline) shows why claims get denied, from CMS data · [Trust but Verify](https://github.com/ericg1212/ai-healthcare-pipeline) governs the AI that touches the records.
 
 ## Author
 
