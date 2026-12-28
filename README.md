@@ -136,7 +136,7 @@ LLM-as-Judge disagreement or rules engine conflict → Review queue with explain
 | **Deterministic rules alongside the LLM** | High-alert medication and comorbidity flags need a stable, auditable floor — LLMs drift run-to-run |
 | **Confidence threshold below batch average** | 0.55 sits under the observed 0.584, so records at the mean clear the confidence gate; conflicts, not confidence, drive most Review routing (114 of 153). Raise the threshold to widen human review once capacity is known |
 | **Terminology validation before enrichment** | Drifted SNOMED/RxNorm codes produce confident but wrong enrichments — the validator runs in the `run_enrichment` CLI before any LLM call (the Dagster assets do not call it) |
-| **Claude over GPT-4 / Gemini** | `tool_use` is a first-class primitive, caching is native, and the context window fits full patient injection |
+| **LLM choice** | `tool_use` is a first-class primitive, caching is native, and the context window fits full patient injection |
 
 ---
 

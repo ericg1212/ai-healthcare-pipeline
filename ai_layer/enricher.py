@@ -331,7 +331,7 @@ def enrich_record(
     record: Union[ConditionRecord, MedicationRecord],
     patient_context: dict | None = None,
 ) -> tuple[EnrichmentResult, dict]:
-    """Call Claude to enrich a single record. Returns (EnrichmentResult, usage_dict).
+    """Call the LLM to enrich a single record. Returns (EnrichmentResult, usage_dict).
 
     Uses prompt caching on the system prompt (static clinical context).
     Raises on tool_use failure.
@@ -358,7 +358,7 @@ def enrich_record(
     )
     if tool_block is None:
         raise RuntimeError(
-            f"Claude did not return a tool_use block for {record}. "
+            f"Model did not return a tool_use block for {record}. "
             f"Stop reason: {response.stop_reason}"
         )
 
