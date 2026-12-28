@@ -70,7 +70,7 @@ class EnrichmentResult(BaseModel):
             self.comorbidity_risk.score,
         ]
         avg = sum(scores) / len(scores)
-        # Warn if Claude's overall_confidence diverges too far from category avg
+        # Warn if the model's overall_confidence diverges too far from category avg
         if abs(self.overall_confidence - avg) > 0.25:
             raise ValueError(
                 f"overall_confidence {self.overall_confidence:.2f} diverges "

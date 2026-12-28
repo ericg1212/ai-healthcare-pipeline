@@ -1,4 +1,4 @@
-# Claude API
+# LLM API
 anthropic>=0.116.0
 
 # AWS
