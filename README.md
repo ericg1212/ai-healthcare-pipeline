@@ -28,9 +28,9 @@ flowchart TB
     classDef orch fill:#16263D,stroke:#8FA3BF,stroke-width:1.5px,stroke-dasharray:4 3,color:#E8EEF6
     SYN["Synthea FHIR R4<br/>226 patients, S3 archive"] --> RAW[("Snowflake RAW<br/>4 tables")] --> STG["dbt staging, 4 views<br/>Dagster runs the pipeline"]
     STG --> J["<b>LLM scores, LLM judges</b><br/>judge never sees AI reasoning"]
-    STG --> RUL["<b>Rules engine</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6 checks, original record&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    STG --> RUL["<b>Rules engine</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6 checks, original record&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&zwnj;"]
     J & RUL --> RT["<b>Both must agree</b><br/>plus a confidence check"]
-    RT -->|yes| GOLD[("Gold<br/>&nbsp;cleared for use&nbsp;")]
+    RT -->|yes| GOLD[("Gold<br/>&nbsp;cleared for use&nbsp;&zwnj;")]
     RT -->|no| REV[("Review<br/>with the reason")]
     class SYN src
     class RAW,STG proc
