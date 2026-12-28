@@ -18,7 +18,7 @@
 ## Architecture
 
 ```mermaid
-%%{init: {"theme":"base","fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","flowchart":{"curve":"linear","nodeSpacing":22,"rankSpacing":30,"padding":8,"diagramPadding":4,"wrappingWidth":300},"themeVariables":{"fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","fontSize":"13px","textColor":"#E8EEF6","primaryTextColor":"#E8EEF6","lineColor":"#8FA3BF","edgeLabelBackground":"#16263D","clusterBkg":"#0F1B2D","clusterBorder":"#33475F","titleColor":"#E8EEF6"}}}%%
+%%{init: {"theme":"base","fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","flowchart":{"curve":"linear","nodeSpacing":22,"rankSpacing":30,"padding":8,"diagramPadding":20,"wrappingWidth":300},"themeVariables":{"fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","fontSize":"13px","textColor":"#E8EEF6","primaryTextColor":"#E8EEF6","lineColor":"#8FA3BF","edgeLabelBackground":"#16263D","clusterBkg":"#0F1B2D","clusterBorder":"#33475F","titleColor":"#E8EEF6"}}}%%
 flowchart TB
     classDef src fill:#16263D,stroke:#4A8FC2,stroke-width:2px,color:#E8EEF6
     classDef proc fill:#16263D,stroke:#34997C,stroke-width:2px,color:#E8EEF6
@@ -27,15 +27,13 @@ flowchart TB
     classDef out fill:#16263D,stroke:#B56B4C,stroke-width:2px,color:#E8EEF6
     classDef orch fill:#16263D,stroke:#8FA3BF,stroke-width:1.5px,stroke-dasharray:4 3,color:#E8EEF6
     SYN["Synthea FHIR R4<br/>226 patients, S3 archive"] --> RAW[("Snowflake RAW<br/>4 tables")] --> STG["dbt staging, 4 views<br/>Dagster runs the pipeline"]
-    STG --> ENR["LLM enrichment<br/>6 quality scores"]
-    ENR --> J["LLM-as-Judge<br/>never sees AI reasoning"]
-    ENR --> RUL["Rules engine<br/>6 deterministic checks"]
-    J & RUL --> RT["<b>Both must agree</b><br/>confidence 0.55 or higher"]
-    RT -->|yes| GOLD[("Gold<br/>cleared for use")]
+    STG --> J["<b>LLM scores, LLM judges</b><br/>judge never sees AI reasoning"]
+    STG --> RUL["<b>Rules engine</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6 checks, original record&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    J & RUL --> RT["<b>Both must agree</b><br/>plus a confidence check"]
+    RT -->|yes| GOLD[("Gold<br/>&nbsp;cleared for use&nbsp;")]
     RT -->|no| REV[("Review<br/>with the reason")]
-
     class SYN src
-    class RAW,STG,ENR proc
+    class RAW,STG proc
     class J,RUL gate
     class RT key
     class GOLD,REV out
