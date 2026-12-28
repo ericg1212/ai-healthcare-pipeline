@@ -1,6 +1,6 @@
 # Trust but Verify: Clinical AI Governance Engine
 
-[![CI](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/ci.yml) [![CodeQL](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/codeql.yml/badge.svg)](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/codeql.yml) ![LLM](https://img.shields.io/badge/LLM-enrichment%20%2B%20judge-CC79A7?style=flat-square) ![Records](https://img.shields.io/badge/Clinical%20Records-26K-009E73?style=flat-square) ![tests](https://img.shields.io/badge/tests-131-0072B2?style=flat-square) ![Python](https://img.shields.io/badge/Python-3.13-E69F00?style=flat-square&logo=python&logoColor=white) ![FHIR](https://img.shields.io/badge/FHIR-R4-D55E00?style=flat-square) ![Snowflake](https://img.shields.io/badge/Snowflake-warehouse-56B4E9?style=flat-square&logo=snowflake&logoColor=white) ![dbt](https://img.shields.io/badge/dbt-staging-D55E00?style=flat-square&logo=dbt&logoColor=white) ![Dagster](https://img.shields.io/badge/Dagster-8%20assets-CC79A7?style=flat-square)
+[![CI](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/ci.yml) [![CodeQL](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/codeql.yml/badge.svg)](https://github.com/ericg1212/ai-healthcare-pipeline/actions/workflows/codeql.yml) ![LLM](https://img.shields.io/badge/LLM-enrichment%20%2B%20judge-2E6A96?style=flat-square) ![Records](https://img.shields.io/badge/Clinical%20Records-26K-1E705C?style=flat-square) ![tests](https://img.shields.io/badge/tests-131-2E6A96?style=flat-square) ![Python](https://img.shields.io/badge/Python-3.13-92631E?style=flat-square&logo=python&logoColor=white) ![FHIR](https://img.shields.io/badge/FHIR-R4-92631E?style=flat-square) ![Snowflake](https://img.shields.io/badge/Snowflake-warehouse-2E6A96?style=flat-square&logo=snowflake&logoColor=white) ![dbt](https://img.shields.io/badge/dbt-staging-92631E?style=flat-square&logo=dbt&logoColor=white) ![Dagster](https://img.shields.io/badge/Dagster-8%20assets-2E6A96?style=flat-square)
 
 ### At a glance
 
@@ -20,11 +20,11 @@
 ```mermaid
 %%{init: {"theme":"base","fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","flowchart":{"curve":"linear","nodeSpacing":22,"rankSpacing":30,"padding":8,"diagramPadding":4,"wrappingWidth":300},"themeVariables":{"fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","fontSize":"13px","textColor":"#E8EEF6","primaryTextColor":"#E8EEF6","lineColor":"#8FA3BF","edgeLabelBackground":"#16263D","clusterBkg":"#0F1B2D","clusterBorder":"#33475F","titleColor":"#E8EEF6"}}}%%
 flowchart TB
-    classDef src fill:#16263D,stroke:#56B4E9,stroke-width:2px,color:#E8EEF6
-    classDef proc fill:#16263D,stroke:#009E73,stroke-width:2px,color:#E8EEF6
-    classDef gate fill:#16263D,stroke:#E69F00,stroke-width:2px,color:#E8EEF6
-    classDef key fill:#E69F00,stroke:#E69F00,stroke-width:2px,color:#0F1B2D
-    classDef out fill:#16263D,stroke:#D55E00,stroke-width:2px,color:#E8EEF6
+    classDef src fill:#16263D,stroke:#4A8FC2,stroke-width:2px,color:#E8EEF6
+    classDef proc fill:#16263D,stroke:#34997C,stroke-width:2px,color:#E8EEF6
+    classDef gate fill:#16263D,stroke:#B9853A,stroke-width:2px,color:#E8EEF6
+    classDef key fill:#92631E,stroke:#92631E,stroke-width:2px,color:#FFFFFF
+    classDef out fill:#16263D,stroke:#B56B4C,stroke-width:2px,color:#E8EEF6
     classDef orch fill:#16263D,stroke:#8FA3BF,stroke-width:1.5px,stroke-dasharray:4 3,color:#E8EEF6
     SYN["Synthea FHIR R4<br/>226 patients, S3 archive"] --> RAW[("Snowflake RAW<br/>4 tables")] --> STG["dbt staging, 4 views<br/>Dagster runs the pipeline"]
     STG --> ENR["LLM enrichment<br/>6 quality scores"]
