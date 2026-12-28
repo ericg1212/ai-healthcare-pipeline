@@ -146,7 +146,7 @@ LLM-as-Judge disagreement or rules engine conflict → Review queue with explain
 | Raw archive | AWS S3 | Raw FHIR JSON uploaded before the load (archive, not the load source) |
 | Warehouse | Snowflake | RAW (loaded with `write_pandas`, 4 tables) → staging → GOLD / REVIEW marts |
 | Transformation | dbt | Staging views + `gold_records` / `review_records` marts, with 19 data tests; the pipeline runs `dbt build`, so a failed test stops it |
-| AI enrichment | LLM API (Anthropic) | 6-category enrichment + LLM-as-Judge blind audit, both prompt-cached |
+| AI enrichment | LLM API | 6-category enrichment + LLM-as-Judge blind audit, both prompt-cached |
 | Orchestration | Dagster | 8 software-defined assets — ingestion → enrichment → routing → marts |
 | CI | GitHub Actions | lint, pytest, CodeQL |
 | Language | Python 3.13 | FHIR parser, AI layer, rules engine |
